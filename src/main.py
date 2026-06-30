@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 from pathlib import Path
 
 from src.parsers.resume_parser import ResumeParser
@@ -17,8 +18,25 @@ from src.projector.projection import ProjectionEngine
 
 from src.validator.schema_validator import SchemaValidator
 
+from src.models.canonical_candidate import CanonicalCandidate
+
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger("candidate_transformer")
+
 
 class CandidateTransformerPipeline:
+    """
+    detect -> extract -> normalize -> merge -> confidence ->
+    project-to-output -> validate
+
+    Robustness contract: a missing or garbage source must not crash
+    the run. Each source is loaded independently and, on any failure
+    (missing file, unsupported format, unparsable content, an
+    out-of-range CSV row, ...), degrades to an empty CanonicalCandidate
+    for that source instead of raising. Unknown values become null,
+    never invented.
+    """
 
     def __init__(self):
 
@@ -39,65 +57,150 @@ class CandidateTransformerPipeline:
 
     # -------------------------------------------------------
 
+    def load_resume_source(self, resume_path):
+        """
+        Returns a CanonicalCandidate for the resume source, or None
+        if no resume_path was given at all. Never raises: a missing
+        file, an unsupported format, or a parse/extraction failure
+        all degrade to an empty CanonicalCandidate so the rest of the
+        pipeline can still run on whatever other sources are usable.
+        """
+
+        if not resume_path:
+            return None
+
+        try:
+
+            resume_text = self.resume_parser.parse(resume_path)
+
+            if not resume_text or not resume_text.strip():
+
+                logger.warning(
+                    "Resume '%s' produced no extractable text; "
+                    "treating the resume source as empty.",
+                    resume_path,
+                )
+
+                return CanonicalCandidate()
+
+            extracted = self.resume_extractor.extract(resume_text)
+
+            return self.transformer.from_resume(extracted)
+
+        except Exception as exc:
+
+            logger.warning(
+                "Resume source '%s' failed (%s); degrading to an "
+                "empty resume record instead of failing the run.",
+                resume_path,
+                exc,
+            )
+
+            return CanonicalCandidate()
+
+    # -------------------------------------------------------
+
+    def load_csv_source(self, csv_path, candidate_index):
+        """
+        Returns a CanonicalCandidate for the recruiter CSV source, or
+        None if no csv_path was given at all. Never raises: a missing
+        file, an empty/malformed CSV, or an out-of-range candidate
+        index all degrade to an empty CanonicalCandidate.
+        """
+
+        if not csv_path:
+            return None
+
+        try:
+
+            csv_records = self.csv_parser.parse(csv_path)
+
+            if not csv_records:
+
+                logger.warning(
+                    "Recruiter CSV '%s' produced no usable rows; "
+                    "treating the CSV source as empty.",
+                    csv_path,
+                )
+
+                return CanonicalCandidate()
+
+            if candidate_index >= len(csv_records):
+
+                logger.warning(
+                    "Candidate index %s is out of range for '%s' "
+                    "(%s rows); treating the CSV source as empty.",
+                    candidate_index,
+                    csv_path,
+                    len(csv_records),
+                )
+
+                return CanonicalCandidate()
+
+            return self.transformer.from_csv(
+                csv_records[candidate_index]
+            )
+
+        except Exception as exc:
+
+            logger.warning(
+                "Recruiter CSV source '%s' failed (%s); degrading "
+                "to an empty CSV record instead of failing the run.",
+                csv_path,
+                exc,
+            )
+
+            return CanonicalCandidate()
+
+    # -------------------------------------------------------
+
     def run(
 
         self,
 
         resume_path,
-
         csv_path,
-
         config_path,
-
         output_path,
-
         candidate_index=0,
 
     ):
 
-        print("\nParsing Resume...")
+        print("\nParsing & extracting sources...")
 
-        resume_text = self.resume_parser.parse(
-            resume_path
+        resume_candidate = self.load_resume_source(resume_path)
+
+        csv_candidate = self.load_csv_source(
+            csv_path,
+            candidate_index,
         )
 
-        print("Extracting Resume...")
+        # Priority order: recruiter CSV first, then resume. Any
+        # number of (source_name, CanonicalCandidate) tuples can be
+        # appended here for additional source types (GitHub,
+        # LinkedIn, ATS JSON, recruiter notes, ...) without changing
+        # MergeEngine at all. A source whose path wasn't provided at
+        # all is simply absent from this list, rather than included
+        # as a fake "attempted but empty" entry.
 
-        extracted = self.resume_extractor.extract(
-            resume_text
-        )
+        sources = []
 
-        resume_candidate = self.transformer.from_resume(
-            extracted
-        )
+        if csv_candidate is not None:
+            sources.append(("recruiter_csv", csv_candidate))
 
-        print("Reading Recruiter CSV...")
+        if resume_candidate is not None:
+            sources.append(("resume", resume_candidate))
 
-        csv_records = self.csv_parser.parse(
-            csv_path
-        )
+        if not sources:
 
-        if candidate_index >= len(csv_records):
-
-            raise IndexError(
-                "Candidate index out of range."
+            raise ValueError(
+                "No usable source was provided. At least one of "
+                "--resume or --csv is required."
             )
-
-        csv_candidate = self.transformer.from_csv(
-
-            csv_records[candidate_index]
-
-        )
 
         print("Merging...")
 
-        merged = self.merger.merge(
-
-            resume_candidate,
-
-            csv_candidate,
-
-        )
+        merged = self.merger.merge(sources)
 
         print("Normalizing...")
 
@@ -169,6 +272,8 @@ class CandidateTransformerPipeline:
 
         print(f"Output written to:\n{output_path}")
 
+        return projected
+
 
 # -------------------------------------------------------------
 
@@ -184,9 +289,11 @@ def main():
 
         "--resume",
 
-        required=True,
+        required=False,
 
-        help="Resume PDF/DOCX path",
+        default=None,
+
+        help="Resume PDF/DOCX path (optional if --csv is given)",
 
     )
 
@@ -194,9 +301,11 @@ def main():
 
         "--csv",
 
-        required=True,
+        required=False,
 
-        help="Recruiter CSV path",
+        default=None,
+
+        help="Recruiter CSV path (optional if --resume is given)",
 
     )
 

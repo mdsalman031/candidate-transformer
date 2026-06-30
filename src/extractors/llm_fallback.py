@@ -2,26 +2,58 @@ import json
 import os
 
 from dotenv import load_dotenv
-from groq import Groq
 
 from src.models.llm_schemas import ResumeFallbackSchema
+from src.normalizers.field_normalizers import normalize_date_yyyymm
 
 load_dotenv()
 
 
 class LLMFallback:
+    """
+    Optional LLM-based fallback extractor for weak resume sections
+    (education / experience / projects scoring below the resume
+    extractor's confidence threshold).
+
+    Robustness contract: this class must never raise just because an
+    API key or the groq package isn't available. If the LLM can't be
+    used, extract() simply returns None and the caller keeps the
+    deterministic, lower-confidence values it already had -- an
+    honestly-lower-confidence value beats a crashed pipeline.
+    """
+
+    MODEL = "llama-3.3-70b-versatile"
 
     def __init__(self):
+
+        self.client = None
 
         api_key = os.getenv("GROQ_API_KEY")
 
         if not api_key:
-            raise ValueError("GROQ_API_KEY not found in .env")
 
-        self.client = Groq(api_key=api_key)
+            print(
+                "[LLM FALLBACK] GROQ_API_KEY not set; LLM fallback is "
+                "disabled for this run. Weak sections will keep their "
+                "deterministic (lower-confidence) values instead."
+            )
 
-        # Recommended model for structured extraction
-        self.model = "llama-3.3-70b-versatile"
+            return
+
+        try:
+
+            from groq import Groq
+
+            self.client = Groq(api_key=api_key)
+
+        except Exception as exc:
+
+            print(
+                f"[LLM FALLBACK] Could not initialize the Groq client "
+                f"({exc}); LLM fallback is disabled for this run."
+            )
+
+            self.client = None
 
     # ----------------------------------------------------------
 
@@ -30,13 +62,16 @@ class LLMFallback:
         if not weak_sections:
             return None
 
+        if self.client is None:
+            return None
+
         prompt = self.build_prompt(weak_sections)
 
         try:
 
             response = self.client.chat.completions.create(
 
-                model=self.model,
+                model=self.MODEL,
 
                 temperature=0,
 
@@ -68,7 +103,9 @@ class LLMFallback:
 
             parsed = json.loads(content)
 
-            return ResumeFallbackSchema.model_validate(parsed)
+            schema = ResumeFallbackSchema.model_validate(parsed)
+
+            return self.normalize_dates(schema)
 
         except Exception as e:
 
@@ -77,6 +114,30 @@ class LLMFallback:
             print("================================\n")
 
             return None
+
+    # ----------------------------------------------------------
+
+    @staticmethod
+    def normalize_dates(schema: ResumeFallbackSchema) -> ResumeFallbackSchema:
+        """
+        The LLM returns start_year/end_year as plain integer years
+        (per the prompt's JSON schema). Convert those to the
+        canonical "YYYY-MM" format here, in one place, so callers
+        downstream never have to know the difference between a
+        deterministically-extracted date and an LLM-extracted one.
+        """
+
+        for item in schema.education:
+
+            item.start_year = normalize_date_yyyymm(item.start_year)
+            item.end_year = normalize_date_yyyymm(item.end_year)
+
+        for item in schema.experience:
+
+            item.start_year = normalize_date_yyyymm(item.start_year)
+            item.end_year = normalize_date_yyyymm(item.end_year)
+
+        return schema
 
     # ----------------------------------------------------------
 
