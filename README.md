@@ -184,7 +184,7 @@ Two sample runtime configurations are included.
 A sample projected candidate profile generated using the custom runtime configuration is included for reference.
 
 ```
-sample_outputs/
+output/
 └── final_candidate.json
 ```
 

@@ -1,0 +1,131 @@
+{
+    "candidate_name": "Md Salman",
+    "primary_email": "031mdsalman@gmail.com",
+    "phone": "+916304694529",
+    "city": "Hyderabad",
+    "skills": [
+        "Java",
+        "Python",
+        "React",
+        "FastAPI",
+        "MongoDB",
+        "JavaScript",
+        "SQL",
+        "Node.js",
+        "Express.js",
+        "MySQL",
+        "Git",
+        "GitHub",
+        "Machine Learning",
+        "RAG",
+        "HTML",
+        "CSS",
+        "VS Code",
+        "LaTeX"
+    ],
+    "field_confidence": {
+        "full_name": 0.9,
+        "emails": 1.0,
+        "phones": 1.0,
+        "location": 0.97,
+        "headline": 0.95,
+        "links": 0.9,
+        "skills": 1.0,
+        "education": 0.9,
+        "experience": 0.9,
+        "projects": 0.9,
+        "years_experience": 0.93
+    },
+    "overall_confidence": 0.94,
+    "provenance": [
+        {
+            "field": "full_name",
+            "chosen_source": "recruiter_csv",
+            "candidate_sources": [
+                "resume",
+                "recruiter_csv"
+            ],
+            "reason": "csv_priority"
+        },
+        {
+            "field": "emails",
+            "chosen_source": "both",
+            "candidate_sources": [
+                "resume",
+                "recruiter_csv"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "phones",
+            "chosen_source": "both",
+            "candidate_sources": [
+                "resume",
+                "recruiter_csv"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "location",
+            "chosen_source": "recruiter_csv",
+            "candidate_sources": [
+                "resume",
+                "recruiter_csv"
+            ],
+            "reason": "agreement"
+        },
+        {
+            "field": "headline",
+            "chosen_source": "recruiter_csv",
+            "candidate_sources": [
+                "recruiter_csv"
+            ],
+            "reason": "csv_priority"
+        },
+        {
+            "field": "links",
+            "chosen_source": "resume",
+            "candidate_sources": [
+                "resume"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "skills",
+            "chosen_source": "both",
+            "candidate_sources": [
+                "resume",
+                "recruiter_csv"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "education",
+            "chosen_source": "resume",
+            "candidate_sources": [
+                "resume"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "experience",
+            "chosen_source": "resume",
+            "candidate_sources": [],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "projects",
+            "chosen_source": "resume",
+            "candidate_sources": [
+                "resume"
+            ],
+            "reason": "merged_collection"
+        },
+        {
+            "field": "years_experience",
+            "chosen_source": "resume",
+            "candidate_sources": [],
+            "reason": "csv_missing"
+        }
+    ]
+}
