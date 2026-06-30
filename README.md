@@ -6,7 +6,7 @@ Engineering Internship Assignment – Eightfold AI (Jul–Dec 2026)
 
 ## Overview
 
-This project implements a deterministic candidate data transformation pipeline that ingests information from multiple heterogeneous sources and produces a single canonical candidate profile.
+The pipeline extracts candidate information, normalizes key fields, merges records into a canonical profile, assigns confidence scores, tracks provenance, validates the output, supports configurable output projections, and includes a comprehensive automated pytest suite for validation.
 
 Currently supported input sources:
 
@@ -130,20 +130,40 @@ The generated candidate profile is printed to the console.
 
 ## Running Tests
 
-Run the tests individually.
+The project includes a comprehensive **pytest** test suite covering the major pipeline components.
+
+Install pytest (if not already installed):
 
 ```bash
-python tests/test_resume_extractor.py
+pip install pytest
+```
 
-python tests/test_csv_parser.py
+Run all tests:
 
-python tests/test_candidate_transformer.py
+```bash
+pytest
+```
 
-python tests/test_merge_engine.py
+Run with verbose output:
 
-python tests/test_projection.py
+```bash
+pytest -v
+```
 
-python tests/test_schema_validator.py
+Run an individual test module:
+
+```bash
+pytest tests/test_resume_extractor.py -v
+
+pytest tests/test_csv_parser.py -v
+
+pytest tests/test_merge_engine.py -v
+
+pytest tests/test_projection.py -v
+
+pytest tests/test_schema_validator.py -v
+
+pytest tests/test_field_normalizers.py -v
 ```
 
 ---
@@ -156,26 +176,6 @@ Two sample runtime configurations are included.
 |--------------|-------------|
 | `config/default.json` | Outputs the complete canonical candidate profile |
 | `config/custom.json` | Demonstrates configurable field selection and renaming |
-
----
-
-## Assignment Requirements Coverage
-
-| Requirement | Status |
-|-------------|--------|
-| Recruiter CSV (Structured Source) | ✅ |
-| Resume PDF (Unstructured Source) | ✅ |
-| Resume Extraction | ✅ |
-| Canonical Candidate Schema | ✅ |
-| Merge Across Sources | ✅ |
-| Conflict Resolution | ✅ |
-| Confidence Scoring | ✅ |
-| Provenance Tracking | ✅ |
-| Runtime Configurable Output | ✅ |
-| Schema Validation | ✅ |
-| CLI Interface | ✅ |
-| Deterministic Processing | ✅ |
-| Graceful Handling of Missing Data | ✅ |
 
 ---
 
@@ -237,6 +237,27 @@ The complete projected output, including field-level confidence scores and prove
 ```
 output/final_candidate.json
 ```
+
+---
+
+## Assignment Requirements Coverage
+
+| Requirement | Status |
+|-------------|--------|
+| Recruiter CSV (Structured Source) | ✅ |
+| Resume PDF (Unstructured Source) | ✅ |
+| Resume Extraction | ✅ |
+| Canonical Candidate Schema | ✅ |
+| Merge Across Sources | ✅ |
+| Conflict Resolution | ✅ |
+| Confidence Scoring | ✅ |
+| Provenance Tracking | ✅ |
+| Runtime Configurable Output | ✅ |
+| Schema Validation | ✅ |
+| CLI Interface | ✅ |
+| Deterministic Processing | ✅ |
+| Graceful Handling of Missing Data | ✅ |
+| Automated Test Suite | ✅ |
 
 ---
 

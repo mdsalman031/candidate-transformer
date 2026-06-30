@@ -8,12 +8,10 @@ class EducationSchema(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     degree: Optional[str] = None
-
     institution: Optional[str] = None
 
-    start_year: Optional[str] = None
-
-    end_year: Optional[str] = None
+    start_year: Optional[int | str] = None
+    end_year: Optional[int | str] = None
 
     cgpa: Optional[float] = None
 
@@ -23,12 +21,10 @@ class ExperienceSchema(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     job_title: Optional[str] = None
-
     company: Optional[str] = None
 
-    start_year: Optional[str] = None
-
-    end_year: Optional[str] = None
+    start_year: Optional[int | str] = None
+    end_year: Optional[int | str] = None
 
     description: Optional[str] = None
 
