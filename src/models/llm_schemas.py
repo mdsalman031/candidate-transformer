@@ -11,9 +11,9 @@ class EducationSchema(BaseModel):
 
     institution: Optional[str] = None
 
-    start_year: Optional[int] = None
+    start_year: Optional[str] = None
 
-    end_year: Optional[int] = None
+    end_year: Optional[str] = None
 
     cgpa: Optional[float] = None
 
@@ -26,9 +26,9 @@ class ExperienceSchema(BaseModel):
 
     company: Optional[str] = None
 
-    start_year: Optional[int] = None
+    start_year: Optional[str] = None
 
-    end_year: Optional[int] = None
+    end_year: Optional[str] = None
 
     description: Optional[str] = None
 
