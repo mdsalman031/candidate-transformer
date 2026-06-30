@@ -1,0 +1,63 @@
+{
+    "languages": {
+        "Java": ["java"],
+        "Python": ["python"],
+        "C": [" c ", "language c"],
+        "C++": ["c++", "cpp"],
+        "JavaScript": ["javascript", "js"],
+        "TypeScript": ["typescript", "ts"],
+        "SQL": ["sql"]
+    },
+
+    "frameworks": {
+        "React": ["react", "reactjs", "react.js"],
+        "Node.js": ["node", "nodejs", "node.js"],
+        "Express.js": ["express", "expressjs", "express.js"],
+        "Spring Boot": ["spring boot"],
+        "FastAPI": ["fastapi"],
+        "Flask": ["flask"],
+        "Django": ["django"],
+        "Bootstrap": ["bootstrap"]
+    },
+
+    "databases": {
+        "MySQL": ["mysql"],
+        "MongoDB": ["mongodb"],
+        "PostgreSQL": ["postgresql", "postgres"],
+        "SQLite": ["sqlite"],
+        "Firebase": ["firebase"]
+    },
+
+    "cloud_devops": {
+        "Git": ["git"],
+        "GitHub": ["github"],
+        "Docker": ["docker"],
+        "Linux": ["linux"],
+        "Jenkins": ["jenkins"],
+        "AWS": ["aws"],
+        "Azure": ["azure"],
+        "GCP": ["gcp", "google cloud"]
+    },
+
+    "ai_ml": {
+        "Machine Learning": ["machine learning", "ml"],
+        "Deep Learning": ["deep learning"],
+        "LLM": ["llm", "large language model"],
+        "RAG": ["rag"],
+        "TensorFlow": ["tensorflow"],
+        "PyTorch": ["pytorch"],
+        "Scikit-learn": ["scikit-learn", "sklearn"],
+        "LlamaIndex": ["llamaindex"],
+        "ChromaDB": ["chromadb"],
+        "Groq API": ["groq api", "groq"]
+    },
+
+    "other": {
+        "HTML": ["html"],
+        "CSS": ["css"],
+        "REST API": ["rest api", "rest"],
+        "Android": ["android"],
+        "VS Code": ["vs code", "vscode"],
+        "LaTeX": ["latex"]
+    }
+}

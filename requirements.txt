@@ -1,0 +1,9 @@
+pydantic
+pandas
+pdfplumber
+python-docx
+phonenumbers
+dateparser
+pytest
+groq
+python-dotenv

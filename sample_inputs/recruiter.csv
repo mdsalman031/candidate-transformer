@@ -1,0 +1,6 @@
+candidate_id,full_name,email,phone,location,current_company,headline,skills
+C001,Lavanga Sai Vignesh,021saivignesh@gmail.com,+91 9032815863,Hyderabad,Niltech Edu,Web Development Intern,"Java,Python,React,Node"
+C002,MD Salman,031mdsalman@gmail.com,6304694529,Hyderabad,,Computer Science Student,"Java,Python,ReactJS,FastAPI,MongoDB"
+C003,Malgari Vinisha,vinishareddymalagri5985@gmail.com,+91-8790084974,Hyderabad,,Software Engineering Student,"Python,JavaScript,Node.js,MongoDB"
+C004,Sarvesh Jhawar,sarveshjhawar0308@gmail.com,9347953935,Hyderabad,Elevate Labs,Java Development Intern,"Java,Spring Boot,FastAPI,React"
+C005,Moturi Sai Sushanth,m.saisushanth21@gmail.com,+91 9988776655,Hyderabad,CBIT Developer Student Club,Web Developer,"Java,Python,ReactJS,Express,MongoDB"
