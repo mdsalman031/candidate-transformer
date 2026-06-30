@@ -18,7 +18,7 @@ class CanonicalCandidate(BaseModel):
 
     phones: List[str] = Field(default_factory=list)
 
-    location: Optional[str] = None
+    location: Optional[Dict[str, Any]] = None
 
     headline: Optional[str] = None
 

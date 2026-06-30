@@ -1,12 +1,18 @@
 from src.models.canonical_candidate import CanonicalCandidate
 from src.models.extracted_candidate import ExtractedCandidate
 from src.models.source_record import SourceRecord
+from src.normalizers.field_normalizers import normalize_location
 
 
 class CandidateTransformer:
     """
     Transforms different source-specific models into a single
     CanonicalCandidate representation.
+
+    This is also where each source's own shape gets reduced to the
+    canonical schema shape -- e.g. the resume skills extractor's
+    internal "category" field is dropped here, since the canonical
+    schema only defines {name, confidence, sources[]} for skills.
     """
 
     # ---------------------------------------------------------
@@ -28,13 +34,18 @@ class CandidateTransformer:
                 self.get_value(candidate.phones)
             ),
 
-            location=self.get_value(candidate.location),
+            location=normalize_location(
+                self.get_value(candidate.location)
+            ),
 
             headline=self.get_value(candidate.headline),
 
             links=self.get_value(candidate.links) or [],
 
-            skills=self.get_value(candidate.skills) or [],
+            skills=self.to_canonical_skills(
+                self.get_value(candidate.skills),
+                default_confidence=candidate.skills.confidence,
+            ),
 
             education=self.get_value(candidate.education) or [],
 
@@ -49,8 +60,9 @@ class CandidateTransformer:
             provenance=[
 
                 {
+                    "field": "_source",
                     "source": "resume",
-                    "method": "resume_extractor"
+                    "method": "resume_extractor",
                 }
 
             ],
@@ -82,20 +94,25 @@ class CandidateTransformer:
 
         fields = record.fields
 
-        skills = []
+        raw_skills = []
 
         if "skills" in fields:
 
-            skills = [
+            raw_skills = [
 
-                {
-                    "name": skill.strip()
-                }
+                {"name": skill.strip()}
 
                 for skill in fields["skills"].split(",")
 
                 if skill.strip()
             ]
+
+        skills = self.to_canonical_skills(
+            raw_skills,
+            # Recruiter-entered skills are treated as high-confidence
+            # direct input, not inferred from free text.
+            default_confidence=0.99,
+        )
 
         phones = []
 
@@ -119,7 +136,7 @@ class CandidateTransformer:
 
             phones=phones,
 
-            location=fields.get("location"),
+            location=normalize_location(fields.get("location")),
 
             headline=fields.get("headline"),
 
@@ -128,8 +145,9 @@ class CandidateTransformer:
             provenance=[
 
                 {
+                    "field": "_source",
                     "source": "recruiter_csv",
-                    "method": "csv_parser"
+                    "method": "csv_parser",
                 }
 
             ],
@@ -137,6 +155,52 @@ class CandidateTransformer:
             overall_confidence=0.95
 
         )
+
+    # ---------------------------------------------------------
+
+    @staticmethod
+    def to_canonical_skills(skills, default_confidence=0.5):
+        """
+        Reduces any source-specific skill shape (which may include
+        extra keys like "category") down to the canonical
+        {name, confidence} shape. The "sources" list is intentionally
+        not set here -- it gets populated once, at merge time, where
+        the source name is actually known.
+        """
+
+        if not skills:
+            return []
+
+        result = []
+
+        for skill in skills:
+
+            if isinstance(skill, dict):
+
+                name = skill.get("name", "").strip()
+
+                confidence = skill.get(
+                    "confidence",
+                    default_confidence,
+                )
+
+            else:
+
+                name = str(skill).strip()
+
+                confidence = default_confidence
+
+            if not name:
+                continue
+
+            result.append(
+                {
+                    "name": name,
+                    "confidence": confidence,
+                }
+            )
+
+        return result
 
     # ---------------------------------------------------------
 

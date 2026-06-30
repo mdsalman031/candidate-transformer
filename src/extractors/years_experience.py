@@ -27,12 +27,14 @@ class YearsExperienceExtractor(BaseExtractor):
                 if start is None:
                     continue
 
-                start = int(start)
+                # start_year / end_year are now normalized to
+                # "YYYY-MM" strings; take the year portion.
+                start = int(str(start)[:4])
 
                 if end is None:
                     end = current_year
                 else:
-                    end = int(end)
+                    end = int(str(end)[:4])
 
                 if end >= start:
                     total_years += (end - start)

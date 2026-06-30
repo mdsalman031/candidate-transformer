@@ -1,6 +1,7 @@
 import re
 
 from src.extractors.base_extractor import BaseExtractor
+from src.normalizers.field_normalizers import normalize_date_yyyymm
 
 
 class EducationExtractor(BaseExtractor):
@@ -144,7 +145,7 @@ class EducationExtractor(BaseExtractor):
             )
 
         if years:
-            return years[0]
+            return normalize_date_yyyymm(years[0])
 
         return None
 
@@ -161,7 +162,7 @@ class EducationExtractor(BaseExtractor):
             )
 
         if len(years) >= 2:
-            return years[1]
+            return normalize_date_yyyymm(years[1])
 
         return None
 

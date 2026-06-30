@@ -32,7 +32,8 @@ class SkillsExtractor(BaseExtractor):
                         found.append(
                             {
                                 "name": canonical,
-                                "category": category
+                                "category": category,
+                                "confidence": 0.95,
                             }
                         )
 

@@ -1,6 +1,7 @@
 import re
 
 from src.extractors.base_extractor import BaseExtractor
+from src.normalizers.field_normalizers import normalize_date_yyyymm
 
 
 class ExperienceExtractor(BaseExtractor):
@@ -117,7 +118,7 @@ class ExperienceExtractor(BaseExtractor):
             years.extend(self.YEAR_PATTERN.findall(line))
 
         if years:
-            return years[0]
+            return normalize_date_yyyymm(years[0])
 
         return None
 
@@ -131,7 +132,7 @@ class ExperienceExtractor(BaseExtractor):
             years.extend(self.YEAR_PATTERN.findall(line))
 
         if len(years) >= 2:
-            return years[1]
+            return normalize_date_yyyymm(years[1])
 
         return None
 
