@@ -200,6 +200,44 @@ python -m src.main `
 
 The generated JSON will follow the schema defined in `config/custom.json`.
 
+Preview:
+
+```json
+{
+  "candidate_name": "Md Salman",
+  "primary_email": "031mdsalman@gmail.com",
+  "phone": "+916304694529",
+  "city": "Hyderabad",
+  "skills": [
+    "Java",
+    "Python",
+    "React",
+    "FastAPI",
+    "MongoDB",
+    "JavaScript",
+    "SQL",
+    "Node.js",
+    "Express.js",
+    "MySQL",
+    "Git",
+    "GitHub",
+    "Machine Learning",
+    "RAG",
+    "HTML",
+    "CSS",
+    "VS Code",
+    "LaTeX"
+  ],
+  "overall_confidence": 0.78
+}
+```
+
+The complete projected output, including field-level confidence scores and provenance metadata, is available in:
+
+```
+output/final_candidate.json
+```
+
 ---
 
 ## Notes
