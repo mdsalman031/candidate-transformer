@@ -58,8 +58,10 @@ def main():
     # -------------------------------------------------
 
     merged = MergeEngine().merge(
-        resume,
-        recruiter,
+        [
+            ("recruiter_csv", recruiter),
+            ("resume", resume),
+        ]
     )
 
     # -------------------------------------------------

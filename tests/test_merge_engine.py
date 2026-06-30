@@ -49,8 +49,8 @@ def main():
 
     merged = MergeEngine().merge(
         [
-            ("resume", resume),
             ("recruiter_csv", recruiter),
+            ("resume", resume),
         ]
     )
 

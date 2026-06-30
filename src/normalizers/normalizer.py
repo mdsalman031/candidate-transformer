@@ -1,6 +1,10 @@
-import re
-
 from src.models.canonical_candidate import CanonicalCandidate
+from src.normalizers.field_normalizers import (
+    normalize_email_value,
+    normalize_location,
+    normalize_phone_e164,
+    normalize_skill_name,
+)
 
 
 class Normalizer:
@@ -10,26 +14,16 @@ class Normalizer:
     Performs:
     - Name normalization
     - Email normalization
-    - Phone normalization
-    - Skill normalization
-    - Duplicate removal
+    - Phone normalization (E.164)
+    - Location normalization ({city, region, country})
+    - Skill canonicalization (preserving per-skill confidence/sources)
+
+    The actual normalization rules live in
+    src.normalizers.field_normalizers, shared with the config-driven
+    ProjectionEngine's per-field "normalize" key. That keeps exactly
+    one implementation of each rule (e.g. E.164 phone formatting)
+    instead of two copies that could silently drift apart.
     """
-
-    # ---------------------------------------------
-
-    SKILL_ALIASES = {
-
-        "reactjs": "React",
-        "react.js": "React",
-        "node": "Node.js",
-        "nodejs": "Node.js",
-        "express": "Express.js",
-        "js": "JavaScript",
-        "ts": "TypeScript",
-        "mongo": "MongoDB",
-        "postgres": "PostgreSQL",
-
-    }
 
     # ---------------------------------------------
 
@@ -48,6 +42,10 @@ class Normalizer:
 
         candidate.phones = self.normalize_phones(
             candidate.phones
+        )
+
+        candidate.location = normalize_location(
+            candidate.location
         )
 
         candidate.skills = self.normalize_skills(
@@ -84,9 +82,9 @@ class Normalizer:
 
         for email in emails:
 
-            email = email.strip().lower()
+            email = normalize_email_value(email)
 
-            if email in seen:
+            if not email or email in seen:
                 continue
 
             seen.add(email)
@@ -108,23 +106,9 @@ class Normalizer:
 
         for phone in phones:
 
-            digits = re.sub(
-                r"\D",
-                "",
-                phone,
-            )
+            phone = normalize_phone_e164(phone)
 
-            if len(digits) == 10:
-
-                digits = "91" + digits
-
-            if not digits.startswith("91"):
-
-                digits = "91" + digits
-
-            phone = "+" + digits
-
-            if phone in seen:
+            if not phone or phone in seen:
                 continue
 
             seen.add(phone)
@@ -136,6 +120,12 @@ class Normalizer:
     # ---------------------------------------------
 
     def normalize_skills(self, skills):
+        """
+        Canonicalizes skill names while preserving the per-skill
+        "confidence" and "sources" populated by MergeEngine. This is
+        idempotent: running it again on already-merged skills just
+        re-confirms the canonical name and dedupes safely.
+        """
 
         if not skills:
             return []
@@ -144,48 +134,50 @@ class Normalizer:
 
         for skill in skills:
 
-            if isinstance(skill, str):
+            if isinstance(skill, dict):
 
-                name = skill
+                name = skill.get("name", "")
 
-                category = None
+                confidence = skill.get("confidence", 0.5)
+
+                sources = skill.get("sources", [])
 
             else:
 
-                name = skill.get(
-                    "name",
-                    "",
-                )
+                name = str(skill)
 
-                category = skill.get(
-                    "category",
-                )
+                confidence = 0.5
 
-            key = name.lower().strip()
+                sources = []
 
-            key = self.SKILL_ALIASES.get(
-                key,
-                name,
-            )
+            canonical_name = normalize_skill_name(name)
+
+            if not canonical_name:
+                continue
+
+            key = canonical_name.lower()
 
             if key not in merged:
 
                 merged[key] = {
 
-                    "name": key
+                    "name": canonical_name,
+                    "confidence": confidence,
+                    "sources": list(sources),
 
                 }
 
-                if category:
+            else:
 
-                    merged[key]["category"] = category
+                entry = merged[key]
 
-            elif category:
+                entry["confidence"] = round(
+                    max(entry["confidence"], confidence), 2
+                )
 
-                merged[key]["category"] = category
+                for source in sources:
 
-        return list(
+                    if source not in entry["sources"]:
+                        entry["sources"].append(source)
 
-            merged.values()
-
-        )
+        return list(merged.values())
