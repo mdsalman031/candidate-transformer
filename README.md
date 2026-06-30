@@ -181,17 +181,24 @@ Two sample runtime configurations are included.
 
 ## Sample Output
 
-The pipeline generates:
+A sample projected candidate profile generated using the custom runtime configuration is included for reference.
 
-- Canonical candidate profile
-- Field-level confidence scores
-- Provenance information
-- Configurable output projections
+```
+sample_outputs/
+└── final_candidate.json
+```
 
-Example outputs can be generated using:
+To generate the sample output yourself, run:
 
-- `config/default.json`
-- `config/custom.json`
+```powershell
+python -m src.main `
+  --resume "sample_inputs/Salman_Resume_Google (1).pdf" `
+  --csv "sample_inputs/recruiter.csv" `
+  --candidate 1 `
+  --config "config/custom.json"
+```
+
+The generated JSON will follow the schema defined in `config/custom.json`.
 
 ---
 

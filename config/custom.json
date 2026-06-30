@@ -29,9 +29,9 @@
     }
   ],
 
-  "include_confidence": false,
+  "include_confidence": true,
 
-  "include_provenance": false,
+  "include_provenance": true,
 
   "on_missing": "omit"
 }
