@@ -2,12 +2,27 @@ import json
 from pathlib import Path
 
 from src.models.canonical_candidate import CanonicalCandidate
+from src.normalizers.field_normalizers import apply_normalizer
 
 
 class ProjectionEngine:
     """
-    Projects a CanonicalCandidate into the required output schema
+    Projects a CanonicalCandidate into the requested output schema
     using a runtime configuration.
+
+    The runtime config can, per field:
+        - select which canonical fields to include ("path" / "from")
+        - rename / remap a field from a canonical path
+        - request per-field normalization via "normalize"
+          (e.g. "E164" for phones, "canonical" for skills)
+        - mark a field "required"
+    and globally:
+        - toggle "include_confidence" / "include_provenance"
+        - choose "on_missing": "null" | "omit" | "error"
+
+    This keeps the internal canonical record (CanonicalCandidate) and
+    the output projection cleanly separated: the canonical record is
+    never mutated here, only read from.
     """
 
     # ---------------------------------------------------------
@@ -38,16 +53,33 @@ class ProjectionEngine:
 
             required = field.get("required", False)
 
+            normalize_name = field.get("normalize")
+
             value = self.resolve_path(
                 candidate_dict,
                 source,
             )
 
             # -------------------------------------------------
+            # Normalization (config-driven)
+            # -------------------------------------------------
+            # Applied before the missing check, since a normalizer
+            # may legitimately turn a garbage value into None (e.g.
+            # an unparsable phone number) — that result should still
+            # go through on_missing handling below.
+
+            if normalize_name and not self.is_missing(value):
+
+                value = apply_normalizer(
+                    normalize_name,
+                    value,
+                )
+
+            # -------------------------------------------------
             # Missing handling
             # -------------------------------------------------
 
-            if value is None or value == "":
+            if self.is_missing(value):
 
                 if required or on_missing == "error":
 
@@ -56,7 +88,6 @@ class ProjectionEngine:
                     )
 
                 if on_missing == "omit":
-
                     continue
 
                 value = None
@@ -107,7 +138,6 @@ class ProjectionEngine:
             value = data.get(field, [])
 
             if isinstance(value, list) and value:
-
                 return value[0]
 
             return None
@@ -129,12 +159,22 @@ class ProjectionEngine:
             for item in array:
 
                 if isinstance(item, dict):
-
                     result.append(item.get(right))
 
             return result
 
-        return data.get(path)
+        # plain key or dotted nested path, e.g. "location.city"
+
+        current = data
+
+        for part in path.split("."):
+
+            if isinstance(current, dict):
+                current = current.get(part)
+            else:
+                return None
+
+        return current
 
     # ---------------------------------------------------------
 

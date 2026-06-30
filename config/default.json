@@ -19,7 +19,7 @@
     },
     {
       "path": "location",
-      "type": "string"
+      "type": "object"
     },
     {
       "path": "links",
